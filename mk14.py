@@ -19,16 +19,25 @@ app.config['APPLICATION_ROOT'] = '/mk14'
 
 def list_files(directory):
     files = []
-    for filename in os.listdir(directory):
-        path = os.path.join(directory, filename)
-        if os.path.isfile(path):
-            files.append(filename)
+    if not os.path.exists(directory):
+        return files  # Return empty list if directory doesn't exist
+    try:
+        for filename in os.listdir(directory):
+            path = os.path.join(directory, filename)
+            if os.path.isfile(path):
+                files.append(filename)
+    except OSError as e:
+        print(f"Error reading directory {directory}: {e}")
+        return files
     return files
 
 # main page
 @app.route('/mk14/')
 def mk14():
-    camera_list = list_files('/var/www/html/mk14-supervision/static/cameras')
+    # Get the directory where this script is located
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    cameras_dir = os.path.join(base_dir, 'static', 'cameras')
+    camera_list = list_files(cameras_dir)
     return render_template('index.html', camera_locations=camera_list)
 
 @app.route('/mk14/api/transit')
@@ -80,5 +89,4 @@ def transit():
 
 # main code, run app
 if __name__ == '__main__':
-    # app.run(debug=True)
-    app.run(host='0.0.0.0', port=5000)
+    app.run(debug=True, host='0.0.0.0', port=5000)
