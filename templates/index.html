@@ -179,8 +179,11 @@ setInterval(function () {
 
 // plot camera locations
 {% for location in camera_locations %}
-parseGEO("/mk14/static/cameras/{{ location if location.endswith('geojson') }}");
-parseJSON("/mk14/static/cameras/{{ location if location.endswith('.json') }}");
+{% if location.endswith('.geojson') %}
+parseGEO("/mk14/static/cameras/{{ location }}");
+{% elif location.endswith('.json') %}
+parseJSON("/mk14/static/cameras/{{ location }}");
+{% endif %}
 {% endfor %}
 
 </script>
